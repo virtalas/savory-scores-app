@@ -20,7 +20,7 @@ _Pulled 2026-10-28 from App Store Connect (bundle `savory-scores.SavoryScores`) 
 | Languages | English, Finnish, Japanese |
 | First release | 2025-05-30 |
 | Current version | 10 (2025-12-07): "Fix animation for adding a review." |
-| Support URL | https://virtalas.github.io/savory-scores-app/ |
+| Support URL | https://savoryscores.app/ |
 | Marketing URL | _(not set; point it at the new landing page once it's live)_ |
 | Promotional text | _(not set)_ |
 

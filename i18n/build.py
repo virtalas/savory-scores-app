@@ -24,10 +24,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parent
-BASE = "https://virtalas.github.io/savory-scores-app/"
+BASE = "https://savoryscores.app/"
 APP_STORE = "https://apps.apple.com/fi/app/savory-scores/id6499091159"
-TERMS = "https://virtalas.github.io/savory-scores-app/terms.html"
-PRIVACY = "https://virtalas.github.io/savory-scores-app/privacy-policy.html"
+TERMS = "https://savoryscores.app/terms"
+PRIVACY = "https://savoryscores.app/privacy-policy"
 UPDATED = "2026-10-28"
 
 LANGS = ["en", "fi", "ja"]
@@ -63,7 +63,7 @@ def strip_tags(fragment):
 def page_url(lang, slug=None):
     path = "" if lang == "en" else f"{lang}/"
     if slug:
-        path += f"guides/{slug}.html"
+        path += f"guides/{slug}"
     return BASE + path
 
 

@@ -88,6 +88,8 @@ const STRINGS = {
   aboutSite: ['About Savory Scores', 'Tietoa Savory Scoresista', 'Savory Scoresについて'],
   privacyPolicy: ['Privacy Policy', 'Tietosuojaseloste', 'プライバシーポリシー'],
   locations: ['Locations', 'Toimipisteet', '店舗'],
+  guides: ['Guides', 'Oppaat', 'ガイド'],
+  guideLink: ['Guide: %@', 'Opas: %@', 'ガイド：%@'],
 };
 
 let currentLanguage = 'en';

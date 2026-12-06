@@ -16,7 +16,6 @@ STRINGS = {
     "skip": "本文へスキップ",
     "icon_alt": "Savory Scoresのアプリアイコン",
     "nav_label": "メインメニュー",
-    "nav_screenshots": "スクリーンショット",
     "nav_how": "使い方",
     "nav_guides": "ガイド",
     "nav_faq": "よくある質問",
@@ -47,6 +46,21 @@ STRINGS = {
     "more_guides": "その他のガイド",
     "back_home": "← Savory Scoresホーム",
     "next": "次のガイド：{name} →",
+
+    "nav_search": "検索",
+    "all_guides": "すべてのガイド →",
+    "cta_web": "ブラウザで検索",
+    "search_cta": {
+        "Search all ramen in Helsinki": "ヘルシンキのラーメンを検索",
+        "Search all sushi in Helsinki": "ヘルシンキの寿司を検索",
+        "Search all donburi in Helsinki": "ヘルシンキの丼ものを検索",
+        "Search all karaage in Helsinki": "ヘルシンキの唐揚げを検索",
+        "Search Japanese food in Helsinki": "ヘルシンキの日本食を検索",
+        "Rank Japanese food by authenticity": "日本食を本格的さで並べ替える",
+        "Search Japanese dishes in Helsinki": "ヘルシンキの日本食を検索",
+        "Search Japanese groceries in Helsinki": "ヘルシンキの日本食材を検索",
+        "Search all tempura in Helsinki": "ヘルシンキの天ぷらを検索",
+    },
 
     "cities": {"Helsinki": "ヘルシンキ", "Vantaa": "ヴァンター"},
     "data": {

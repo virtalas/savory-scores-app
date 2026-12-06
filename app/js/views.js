@@ -6,6 +6,7 @@ import { blurhashToDataURL } from './blurhash.js';
 import { mainRating, authenticityRating, unknownRating, originCountryIndicator, sizeRating, flag } from './gauges.js';
 import { categoryCountry, formatDistance } from './search.js';
 import { APP_COUNTRY } from './api.js';
+import { siteUrl, guideForCategory } from './guides.js';
 
 const BASE = new URL('..', import.meta.url); // the app/ folder
 const asset = (path) => new URL(path, BASE).href;
@@ -59,12 +60,17 @@ export function errorBox(message, onRetry) {
     onRetry ? h('button', { type: 'button', class: 'button-secondary', onClick: onRetry }, t('retry')) : null);
 }
 
+/** A link to a guide on the website (from guides.js), or null. */
+export function guideLink(guide) {
+  return guide ? linkButton(t('guideLink', guide.name), { href: guide.href, iconName: 'guide' }) : null;
+}
+
 export function sectionTitle(text, iconName) {
   return h('div', { class: 'section-title' }, iconName ? icon(iconName, { size: 18 }) : null, h('span', null, text));
 }
 
 export function appStoreBadge(className) {
-  return h('a', { class: ['app-store-badge', className], href: APP_STORE_URL, target: '_blank', rel: 'noopener' },
+  return h('a', { class: ['badge-link', className], href: APP_STORE_URL, target: '_blank', rel: 'noopener' },
     h('img', { src: asset('../app_store_badge_en.svg'), alt: t('appStoreBadgeAlt'), width: 120, height: 40 }));
 }
 
@@ -407,6 +413,7 @@ export function categoryView(ctx, category, wiki) {
         category.wikipedia_url
           ? h('a', { class: 'link-button', href: wiki?.url || category.wikipedia_url, target: '_blank', rel: 'noopener' }, icon('book', { size: 18 }), h('span', null, t('wikipedia')))
           : null,
+        guideLink(guideForCategory(ctx.app.index, category.id)),
         parent
           ? linkButton(t('goToParent'), { href: ctx.hrefFor({ type: 'cat', id: parent.id }), onClick: () => ctx.act.openDetail({ type: 'cat', id: parent.id }), iconName: 'arrowUp' })
           : null,
@@ -447,7 +454,8 @@ export function welcomeCard(ctx, { withNote = false, withLinks = false } = {}) {
     withLinks ? languageSwitcher(ctx, 'on-blue') : null,
     withLinks
       ? h('p', { class: 'welcome-links' },
-        h('a', { href: asset(lang() === 'en' ? '../' : `../${lang()}.html`) }, t('aboutSite')), ' · ',
+        h('a', { href: siteUrl() }, t('aboutSite')), ' · ',
+        h('a', { href: siteUrl('#guides') }, t('guides')), ' · ',
         h('a', { href: asset('../privacy-policy.html') }, t('privacyPolicy')))
       : null,
     h('img', { class: 'welcome-mascot', src: asset('img/mascot.png'), alt: '', width: 320, height: 251 }));

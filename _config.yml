@@ -1,0 +1,6 @@
+# GitHub Pages builds this repo with Jekyll. Keep notes, build sources and raw files off the published site.
+exclude:
+  - app.md
+  - i18n/
+  - tools/
+  - assets/raw/

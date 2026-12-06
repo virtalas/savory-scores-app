@@ -1,28 +1,18 @@
-            <!-- HERO -->
-            <header class="hero">
-                <div class="hero-copy" data-reveal="stagger">
-                    <img class="hero-logo" src="../assets/logo.webp" alt="Savory Scores" width="600" height="416">
-                    <p class="eyebrow">🇫🇮 日本食 · ヘルシンキ</p>
-                    <h1>ヘルシンキの美味しい日本食を、<em>料理ごとに</em>見つけよう。</h1>
-                    <p class="tagline">街中のカツ丼、ラーメン、寿司を比べよう。評価は<strong>「また注文したい？」</strong>に答えるだけ。次に何を頼むか、もう迷いません。</p>
-                    <div class="cta-row">
-                        <a class="store-cta" href="https://apps.apple.com/fi/app/savory-scores/id6499091159"><img class="app-store-badge" src="../app_store_badge_en.svg" alt="App StoreからSavory Scoresをダウンロード" width="180" height="60"></a>
-                        <span class="rating-note"><strong>★★★★★</strong> App Storeで5.0 · 無料</span>
-                    </div>
-                    <ul class="chips">
-                        <li>🍜 料理で検索</li>
-                        <li>🎯 本格的さで並べ替え</li>
-                        <li>🏆 自分だけのランキング</li>
-                    </ul>
-                </div>
-                <div class="hero-visual" data-reveal>
-                    <img class="mascot" src="../assets/mascot.webp" alt="" aria-hidden="true" width="760" height="596">
-                    <div class="shot"><img src="../assets/shot-1.webp" alt="Savory Scoresのスクリーンショット：カツ丼カテゴリーを検索すると、ヘルシンキのカツ丼が平均スコア順に表示される" width="660" height="1431" fetchpriority="high"></div>
-                    <span class="vote nope" aria-hidden="true">いいえ…</span>
-                    <span class="vote maybe" aria-hidden="true">多分？</span>
-                    <span class="vote yeah" aria-hidden="true">はい！</span>
-                </div>
+            <!-- HERO: a few guides, then the search -->
+            <header class="home-hero">
+                <p class="eyebrow">🇫🇮 日本食 · ヘルシンキ</p>
+                <h1>ヘルシンキの美味しい日本食を、<em>料理ごとに</em>見つけよう。</h1>
+                <p class="tagline">ガイドから読むか、下で評価済みの料理を検索しましょう。</p>
+                <ul class="featured-guides" aria-label="人気のガイド">
+                    <!--featured-guides-->
+                </ul>
             </header>
+
+            <!-- SEARCH: the web app (app/js/main.js) -->
+            <section class="app-section" id="search" aria-label="Savory Scoresで検索">
+                <div id="app" class="ss-app embedded" data-embedded data-lang="ja"></div>
+                <noscript><p class="app-noscript">検索にはJavaScriptが必要です。<a href="https://apps.apple.com/fi/app/savory-scores/id6499091159">App Storeでアプリを入手</a>することもできます。</p></noscript>
+            </section>
 
             <!-- DOWNLOAD -->
             <section class="download-strip" id="download" aria-label="Savory Scoresをダウンロード">

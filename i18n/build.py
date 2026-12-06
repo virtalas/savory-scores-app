@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build the Finnish and Japanese versions of the website.
 
-The English pages in website/ are the source of truth for structure and data.
+The English pages (index.html and guides/ at the repo root) are the source of truth for structure and data.
 Translations live next to this script:
 
     i18n/<lang>/strings.py           shared UI text, guide titles, data-table wording
-    i18n/<lang>/index.html           the home page <main> content
+    i18n/<lang>/index.html           the home page <main> content (the web app in app/ is mounted in it)
     i18n/<lang>/guides/<slug>.html   each guide's article body
 
 Data tables (<!--data:N|Heading--> in a guide body) are copied from the English
@@ -14,7 +14,7 @@ guide and translated here, so after updating the English data just re-run:
     python3 i18n/build.py
 
 It also adds the language switcher and hreflang links to the English pages and
-rewrites website/sitemap.xml.
+rewrites sitemap.xml.
 """
 import html
 import json
@@ -23,8 +23,8 @@ import runpy
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SITE = HERE.parent / "website"
-BASE = "https://virtalas.github.io/savory-scores-app/website/"
+SITE = HERE.parent
+BASE = "https://virtalas.github.io/savory-scores-app/"
 APP_STORE = "https://apps.apple.com/fi/app/savory-scores/id6499091159"
 TERMS = "https://virtalas.github.io/savory-scores-app/terms.html"
 PRIVACY = "https://virtalas.github.io/savory-scores-app/privacy-policy.html"
@@ -48,6 +48,8 @@ GUIDES = [
     ("rate-restaurant-dishes", "⭐"),
 ]
 SLUGS = [slug for slug, _ in GUIDES]
+# The guides linked at the top of the home page, above the search.
+FEATURED = ["best-ramen-helsinki", "best-sushi-helsinki", "donburi-helsinki", "japanese-restaurants-helsinki"]
 
 
 def esc(text):
@@ -115,6 +117,11 @@ def footer_langs(lang, slug, label):
 
 def head(lang, slug, title, description, og_type, ld_blocks):
     a = "../" * (1 + (1 if slug else 0))
+    web_app = "" if slug else f"""
+        <link rel="preconnect" href="https://savory-scores-api.lm.r.appspot.com" crossorigin>
+        <link rel="preconnect" href="https://storage.googleapis.com">
+        <link rel="stylesheet" href="{a}app/app.css">
+        <script type="module" src="{a}app/js/main.js"></script>"""
     url = page_url(lang, slug)
     return f"""<!DOCTYPE html>
 <html lang="{lang}">
@@ -150,7 +157,7 @@ def head(lang, slug, title, description, og_type, ld_blocks):
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="{a}styles.css">
-        <script src="{a}script.js" defer></script>
+        <script src="{a}script.js" defer></script>{web_app}
 {chr(10).join(ld_blocks)}
     </head>"""
 
@@ -159,6 +166,7 @@ def top_bar(lang, slug, S):
     a = "../" * (1 + (1 if slug else 0))
     home = "../" if slug else "./"
     anchor = home if slug else ""
+    search = f"{a}app/?lang={lang}" if slug else "#search"
     return f"""        <div class="score-stripe" aria-hidden="true"><span></span><span></span><span></span></div>
         <a class="skip-link" href="#main">{S['skip']}</a>
         <div class="top-bar">
@@ -167,7 +175,7 @@ def top_bar(lang, slug, S):
                 Savory Scores
             </a>
             <nav class="top-nav" aria-label="{esc(S['nav_label'])}">
-                <a href="{anchor}#screenshots">{S['nav_screenshots']}</a>
+                <a href="{search}">{S['nav_search']}</a>
                 <a href="{anchor}#how-it-works">{S['nav_how']}</a>
                 <a href="{anchor}#guides">{S['nav_guides']}</a>
                 <a href="{anchor}#faq">{S['nav_faq']}</a>
@@ -216,9 +224,16 @@ LAST_RATED = re.compile(r"<td>(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
-def translate_data_box(box, heading, S):
+def app_link(query, lang):
+    """A link from a translated guide to the web app, which takes the language from ?lang."""
+    return f"../../app/?{query}&amp;lang={lang}" if query else f"../../app/?lang={lang}"
+
+
+def translate_data_box(box, heading, S, lang):
     T = S["data"]
     box = box.replace('src="../assets/', 'src="../../assets/')
+    box = re.sub(r'<a class="search-cta" href="\.\./app/\?([^"]*)">(.*?)</a>',
+                 lambda m: f'<a class="search-cta" href="{app_link(m.group(1), lang)}">{S["search_cta"][m.group(2)]}</a>', box)
     box = re.sub(r'aria-label="[^"]*"', f'aria-label="{esc(heading)}"', box, count=1)
     box = re.sub(r"<h2>.*?</h2>", f"<h2>{heading}</h2>", box, count=1)
     box = box.replace('<p class="data-kicker">From the Savory Scores data</p>',
@@ -254,6 +269,11 @@ def build_index(lang, S, en_index):
                         <span class="read-more">{S['read_guide']}</span>
                     </a></li>""")
     body = body.replace("<!--guide-cards-->", "\n".join(cards).strip())
+    emoji = dict(GUIDES)
+    featured = [f'<li><a href="guides/{slug}.html"><span class="emoji" aria-hidden="true">{emoji[slug]}</span>'
+                f'{esc(S["guides"][slug]["name"])}</a></li>' for slug in FEATURED]
+    featured.append(f'<li><a class="all-guides" href="#guides">{S["all_guides"]}</a></li>')
+    body = body.replace("<!--featured-guides-->", "\n                    ".join(featured))
 
     app, _, _ = read_ld_blocks(en_index)
     app["description"] = S["app_ld_description"]
@@ -287,13 +307,14 @@ def build_guide(lang, slug, S, en_page):
     boxes = re.findall(r'<section class="data-box".*?</section>', en_page, re.S)
 
     def data_box(m):
-        return translate_data_box(boxes[int(m.group(1)) - 1], m.group(2), S)
+        return translate_data_box(boxes[int(m.group(1)) - 1], m.group(2), S, lang)
     body = re.sub(r"<!--data:(\d+)\|(.*?)-->", data_box, body)
 
     related = re.findall(r'<li><a href="([\w-]+)\.html">',
                          re.search(r'<div class="related">.*?</ul>', en_page, re.S).group(0))
     next_slug = re.search(r'<nav class="article-footer-nav".*?<a href="([\w-]+)\.html">', en_page, re.S).group(1)
     en_article = next(b for b in read_ld_blocks(en_page) if b["@type"] == "Article")
+    web_query = re.search(r'<a class="web-cta" href="\.\./app/\?([^"]*)">', en_page).group(1)
 
     article = {
         "@context": "https://schema.org",
@@ -335,7 +356,10 @@ def build_guide(lang, slug, S, en_page):
                         <img class="cta-icon" src="../../assets/icon-512.png" alt="{esc(S['icon_alt'])}" width="84" height="84" loading="lazy">
                         <div>
                             <p><strong>{S['cta_strong']}</strong> {S['cta_text']}</p>
-                            <a class="store-cta" href="{APP_STORE}"><img class="app-store-badge" src="../../app_store_badge_en.svg" alt="{esc(S['badge_alt'])}" width="180" height="60" loading="lazy"></a>
+                            <div class="cta-actions">
+                                <a class="store-cta" href="{APP_STORE}"><img class="app-store-badge" src="../../app_store_badge_en.svg" alt="{esc(S['badge_alt'])}" width="180" height="60" loading="lazy"></a>
+                                <a class="web-cta" href="{app_link(web_query, lang)}">{S['cta_web']}</a>
+                            </div>
                         </div>
                     </div>
 

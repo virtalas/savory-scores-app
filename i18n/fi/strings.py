@@ -17,7 +17,6 @@ STRINGS = {
     "skip": "Siirry sisältöön",
     "icon_alt": "Savory Scores -sovelluksen kuvake",
     "nav_label": "Päävalikko",
-    "nav_screenshots": "Kuvakaappaukset",
     "nav_how": "Näin se toimii",
     "nav_guides": "Oppaat",
     "nav_faq": "Kysymykset",
@@ -51,6 +50,21 @@ STRINGS = {
     "more_guides": "Lisää oppaita",
     "back_home": "← Savory Scores -etusivu",
     "next": "Seuraavaksi: {name} →",
+
+    "nav_search": "Haku",
+    "all_guides": "Kaikki oppaat →",
+    "cta_web": "Hae selaimessa",
+    "search_cta": {
+        "Search all ramen in Helsinki": "Hae kaikki Helsingin ramenit",
+        "Search all sushi in Helsinki": "Hae kaikki Helsingin sushit",
+        "Search all donburi in Helsinki": "Hae kaikki Helsingin donburit",
+        "Search all karaage in Helsinki": "Hae kaikki Helsingin karaaget",
+        "Search Japanese food in Helsinki": "Hae japanilaista ruokaa Helsingistä",
+        "Rank Japanese food by authenticity": "Järjestä japanilainen ruoka autenttisuuden mukaan",
+        "Search Japanese dishes in Helsinki": "Hae japanilaisia annoksia Helsingistä",
+        "Search Japanese groceries in Helsinki": "Hae japanilaisia elintarvikkeita Helsingistä",
+        "Search all tempura in Helsinki": "Hae kaikki Helsingin tempurat",
+    },
 
     "cities": {"Helsinki": "Helsinki", "Vantaa": "Vantaa"},
     "data": {

@@ -1,6 +1,8 @@
-/* Savory Scores web. Mobile first; the two-pane desktop layout starts at 860px. */
+/* Savory Scores web. Mobile first; the two-pane desktop layout starts at 860px.
+   Everything is scoped to .ss-app (the #app root), because the same app is also mounted inside the
+   website's home pages (.ss-app.embedded, light only). .ss-app-page is the <body> of the standalone app/ page. */
 
-:root {
+.ss-app-page, .ss-app {
   color-scheme: light dark;
   --font: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "ヒラギノ角ゴシック", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
   --brand: #006eff;
@@ -31,8 +33,10 @@
   --tabbar-space: calc(96px + env(safe-area-inset-bottom));
 }
 
+.ss-app.embedded { color-scheme: light; --tabbar-space: 8px; }
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  .ss-app-page, .ss-app:not(.embedded) {
     --blue-text: #3b8cff;
     --bg: #000;
     --bg-outer: #000;
@@ -53,25 +57,30 @@
   }
 }
 
-*, *::before, *::after { box-sizing: border-box; }
-
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-
-body {
+.ss-app-page {
   margin: 0;
   background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.ss-app {
   color: var(--text);
   font-family: var(--font);
   font-size: 17px;
   line-height: 1.35;
+  text-align: start;
   -webkit-font-smoothing: antialiased;
 }
 
-button, input, select { font: inherit; color: inherit; }
-button { -webkit-tap-highlight-color: transparent; }
-a { color: var(--blue-text); }
-:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-[hidden] { display: none !important; }
+/* :where() keeps these as weak as the plain element rules they replace, so app classes still win. */
+:where(.ss-app) *, :where(.ss-app) *::before, :where(.ss-app) *::after { box-sizing: border-box; }
+:where(.ss-app) :is(button, input, select) { font: inherit; color: inherit; }
+:where(.ss-app) button { -webkit-tap-highlight-color: transparent; }
+:where(.ss-app) a { color: var(--blue-text); }
+:where(.ss-app) :is(h1, h2, h3) { font-family: inherit; }
+:where(.ss-app) :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+:where(.ss-app) [hidden] { display: none !important; }
 
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -276,7 +285,25 @@ a { color: var(--blue-text); }
   border-bottom: 0.5px solid var(--separator);
 }
 
-.segmented { display: none; }
+.segmented {
+  display: none;
+  padding: 2px;
+  margin-bottom: 10px;
+  border-radius: 9px;
+  background: var(--fill-secondary);
+}
+.embedded .segmented { display: flex; }
+.segment {
+  flex: 1;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.segment.active { background: var(--segment-active); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
 
 .search-field {
   display: flex;
@@ -379,7 +406,7 @@ a { color: var(--blue-text); }
 }
 .menu-button:has(.menu-select:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
 
-.read-about { padding: 14px 16px 2px; }
+.read-about { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 16px 2px; }
 .status-text {
   margin: 0;
   padding: 12px 16px 4px;
@@ -562,7 +589,7 @@ html.detail-open body { overflow: hidden; }
 .welcome-title { display: block; width: 240px; height: auto; margin-bottom: 4px; }
 .welcome-pitch { max-width: 440px; margin: 4px 0 8px; font-size: 21px; font-weight: 700; line-height: 1.35; }
 .welcome-note { max-width: 420px; margin: 0 0 18px; font-size: 15px; line-height: 1.5; opacity: 0.92; }
-.app-store-badge img { display: block; width: auto; height: 40px; }
+.badge-link img { display: block; width: auto; height: 40px; }
 .welcome .language-switcher { margin-top: 20px; }
 .welcome-links { margin: 14px 0 0; font-size: 14px; opacity: 0.92; }
 .welcome-mascot { display: block; width: 300px; max-width: 72%; height: auto; margin-top: 22px; }
@@ -636,7 +663,7 @@ html.detail-open body { overflow: hidden; }
 /* ---------------------------------------------------------------- Desktop: two panes */
 
 @media (min-width: 860px) {
-  body { background: var(--bg-outer); }
+  .ss-app-page { background: var(--bg-outer); }
 
   .topbar {
     display: flex;
@@ -649,6 +676,8 @@ html.detail-open body { overflow: hidden; }
   }
   .topbar-logo img { display: block; width: auto; height: 50px; }
   .topbar-actions { display: flex; align-items: center; gap: 18px; }
+  .topbar-link { color: #fff !important; font-size: 15px; font-weight: 600; text-decoration: none; }
+  .topbar-link:hover { text-decoration: underline; text-underline-offset: 3px; }
   .topbar-badge img { height: 36px; }
 
   .layout {
@@ -675,24 +704,7 @@ html.detail-open body { overflow: hidden; }
   .search-header { position: static; padding-top: 12px; background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .search-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 24px; }
 
-  .segmented {
-    display: flex;
-    padding: 2px;
-    margin-bottom: 10px;
-    border-radius: 9px;
-    background: var(--fill-secondary);
-  }
-  .segment {
-    flex: 1;
-    padding: 6px 8px;
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .segment.active { background: var(--segment-active); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+  .segmented { display: flex; }
 
   .detail-pane {
     position: relative;
@@ -714,5 +726,31 @@ html.detail-open body { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  :where(.ss-app) *, :where(.ss-app) *::before, :where(.ss-app) *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* ---------------------------------------------------------------- Embedded in a home page */
+
+.ss-app.embedded {
+  position: relative;
+  background: var(--bg);
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(2, 18, 56, 0.35);
+  overflow: clip; /* clip, not hidden: the sticky search header must stick to the viewport */
+}
+.embedded .search-header { padding-top: 12px; }
+.embedded .search-pane { min-height: 340px; }
+
+@media (min-width: 860px) {
+  .ss-app.embedded .layout {
+    max-width: none;
+    height: min(820px, calc(100vh - 32px));
+    height: min(820px, calc(100dvh - 32px));
+    border: 0;
+    background: transparent;
+  }
+  .embedded .search-pane { min-height: 0; }
+  /* Let the page scroll on once a pane reaches its end. */
+  .embedded .search-scroll, .embedded .detail-scroll { overscroll-behavior: auto; }
+}
+

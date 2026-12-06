@@ -5,6 +5,7 @@ import { t, detectLanguage, setLanguage as applyLanguage, lang, LANGUAGES } from
 import * as api from './api.js';
 import * as S from './search.js';
 import * as V from './views.js';
+import { siteUrl, guideForSearch } from './guides.js';
 
 const DEBOUNCE_MS = 700;
 const DESKTOP = window.matchMedia('(min-width: 860px)');
@@ -321,7 +322,9 @@ function setTab(tab) {
 
 function scrollSearchToTop() {
   refs.searchScroll?.scrollTo?.({ top: 0 });
-  if (!DESKTOP.matches) window.scrollTo({ top: 0 });
+  if (DESKTOP.matches) return;
+  if (!EMBEDDED) window.scrollTo({ top: 0 });
+  else if (root.getBoundingClientRect().top < 0) root.scrollIntoView();
 }
 
 // ---------------------------------------------------------------- Location (distance sort)
@@ -528,6 +531,12 @@ function onReferenceData() {
 
 const root = document.getElementById('app');
 const refs = {};
+// On the website's home pages the app sits under the guides (<div id="app" data-embedded data-lang="fi">):
+// the page supplies the header, the language and the scrolling, so there is no top bar, tab bar or app panel.
+const EMBEDDED = root.hasAttribute('data-embedded');
+const BASE_TITLE = document.title;
+root.classList.add('ss-app');
+if (EMBEDDED) root.classList.add('embedded');
 
 function buildShell() {
   const tabButton = (tab, label, iconName) => h('button', {
@@ -591,19 +600,22 @@ function buildShell() {
   ];
 
   replaceChildren(root,
-    h('header', { class: 'topbar' },
-      h('a', { class: 'topbar-logo', href: new URL('../', location.href).href, 'aria-label': 'Savory Scores' },
+    EMBEDDED ? null : h('header', { class: 'topbar' },
+      h('a', { class: 'topbar-logo', href: siteUrl(), 'aria-label': 'Savory Scores' },
         h('img', { src: new URL('img/title.png', new URL('..', import.meta.url)).href, alt: 'Savory Scores', width: 96, height: 63 })),
-      h('div', { class: 'topbar-actions' }, V.languageSwitcher(ctx, 'on-blue'), V.appStoreBadge('topbar-badge'))),
+      h('div', { class: 'topbar-actions' },
+        h('a', { class: 'topbar-link', href: siteUrl('#guides') }, t('guides')),
+        V.languageSwitcher(ctx, 'on-blue'),
+        V.appStoreBadge('topbar-badge'))),
     h('div', { class: 'layout' },
-      h('main', { class: 'search-pane' },
+      h(EMBEDDED ? 'div' : 'main', { class: 'search-pane' },
         h('div', { class: 'search-header' },
           h('div', { class: 'segmented', role: 'tablist' }, refs.segments),
           refs.field),
         refs.searchScroll),
       h('aside', { class: 'detail-pane', 'aria-live': 'polite' }, refs.detailScroll)),
-    refs.appPanel,
-    h('nav', { class: 'tabbar' }, h('div', { class: 'tabbar-capsule' }, refs.tabButtons)));
+    EMBEDDED ? null : refs.appPanel,
+    EMBEDDED ? null : h('nav', { class: 'tabbar' }, h('div', { class: 'tabbar-capsule' }, refs.tabButtons)));
 }
 
 // ---------------------------------------------------------------- Search pane rendering
@@ -703,13 +715,17 @@ function renderResults() {
     top.push(h('div', { class: 'empty-state', 'aria-hidden': 'true' }, icon('forkKnife', { size: 50, strokeWidth: 1.6 })));
   } else {
     const category = s.category && app.index?.byId.get(s.category);
-    if (category) {
+    const guide = guideForSearch(app.index, s);
+    if (category || guide) {
       top.push(h('div', { class: 'read-about' },
-        V.linkButton(t('readAbout', app.index.name(category.id)), {
-          href: ctx.hrefFor({ type: 'cat', id: category.id }),
-          onClick: () => ctx.act.openDetail({ type: 'cat', id: category.id }),
-          iconName: 'book',
-        })));
+        category
+          ? V.linkButton(t('readAbout', app.index.name(category.id)), {
+            href: ctx.hrefFor({ type: 'cat', id: category.id }),
+            onClick: () => ctx.act.openDetail({ type: 'cat', id: category.id }),
+            iconName: 'book',
+          })
+          : null,
+        V.guideLink(guide)));
     }
     if (app.tab === 'restaurant' && s.sort === 'distance' && app.locationState === 'denied') {
       top.push(h('p', { class: 'status-text' }, t('noLocation')));
@@ -790,7 +806,7 @@ function updateDocumentTitle() {
   else if (top?.type === 'cat') name = app.index?.name(top.id);
   else if (cur().category && app.index) name = app.index.name(cur().category);
   else if (cur().query) name = cur().query;
-  document.title = name ? `${name} – Savory Scores` : 'Savory Scores';
+  document.title = name ? `${name} – Savory Scores` : BASE_TITLE;
 }
 
 function markSelectedRows() {
@@ -1059,22 +1075,31 @@ function renderAll() {
 }
 
 function start() {
-  const initialLang = detectLanguage();
-  app.langExplicit = new URLSearchParams(location.search).has('lang') || (() => {
-    try { return !!localStorage.getItem('ss.lang'); } catch { return false; }
-  })();
-  applyLanguage(initialLang);
+  if (EMBEDDED) {
+    // The page's language, not the visitor's last choice: /fi/ is always Finnish.
+    applyLanguage(LANGUAGES.includes(root.dataset.lang) ? root.dataset.lang : 'en');
+    app.langExplicit = false;
+  } else {
+    applyLanguage(detectLanguage());
+    app.langExplicit = new URLSearchParams(location.search).has('lang') || (() => {
+      try { return !!localStorage.getItem('ss.lang'); } catch { return false; }
+    })();
+  }
 
   const { search, entry } = parseUrl();
   app.tab = search.tab;
   app.search[search.tab] = search;
   app.stack = Array.isArray(history.state?.stack) ? history.state.stack : (entry ? [entry] : []);
-  commit('replace');
+  // Embedded, keep the URL as it is: a home page may have been opened at #guides or #faq.
+  if (EMBEDDED) history.replaceState({ stack: app.stack }, '', location.href);
+  else commit('replace');
 
   buildShell();
   renderAll();
   loadReferenceData();
   runSearch();
+  // A shared home-page link such as /?c=… or /?item=… is about the app, so start there.
+  if (EMBEDDED && (entry || hasConditions(search)) && !location.hash) root.scrollIntoView({ behavior: 'instant' });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && app.stack.length && document.activeElement !== refs.input) ctx.act.closeDetail();

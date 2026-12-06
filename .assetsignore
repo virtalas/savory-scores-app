@@ -1,0 +1,13 @@
+# Files in the repo that are not part of the published site (see wrangler.jsonc).
+.git
+.gitignore
+.claude
+.assetsignore
+.wrangler
+wrangler.jsonc
+_config.yml
+app.md
+i18n/
+tools/
+assets/raw/
+node_modules

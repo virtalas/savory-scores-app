@@ -2,6 +2,8 @@
 // Pure functions only, so they can be tested in Node.
 
 export const CATEGORY_LIMIT = 100;
+// The API rejects longer search text (422).
+export const QUERY_LIMIT = 200;
 const CATEGORY_SUGGESTION_LIMIT = 20;
 const COUNTRY_SUGGESTION_LIMIT = 10;
 const OTHER_LANGUAGE_MULTIPLIER = 0.8;

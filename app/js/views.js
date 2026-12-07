@@ -390,12 +390,22 @@ export function venueView(ctx, venue, results, sort) {
 
 // ---------------------------------------------------------------- Category details
 
+/**
+ * The category's Wikipedia link, or null unless it is an https link to an article on Wikipedia
+ * (or Wiktionary), desktop or mobile host. Categories are user-submitted, so this keeps out other
+ * sites and javascript: links, both from the link and from loadWikipedia's API requests.
+ */
+export function wikipediaUrl(url) {
+  return typeof url === 'string' && /^https:\/\/[a-z-]+(\.m)?\.(wikipedia|wiktionary)\.org\/wiki\/\S+$/i.test(url) ? url : null;
+}
+
 export function categoryView(ctx, category, wiki) {
   const name = ctx.app.index.name(category.id);
   const country = categoryCountry(category, ctx.app.countries);
   const parent = category.parent_id ? ctx.app.index.byId.get(category.parent_id) : null;
+  const wikiUrl = wikipediaUrl(category.wikipedia_url);
   let wikiPart;
-  if (!category.wikipedia_url) wikiPart = null;
+  if (!wikiUrl) wikiPart = null;
   else if (!wiki || wiki.loading) wikiPart = spinner();
   else if (wiki.error || !wiki.paragraphs?.length) wikiPart = null;
   else {
@@ -410,8 +420,9 @@ export function categoryView(ctx, category, wiki) {
         : null,
       wikiPart,
       h('div', { class: 'category-actions' },
-        category.wikipedia_url
-          ? h('a', { class: 'link-button', href: wiki?.url || category.wikipedia_url, target: '_blank', rel: 'noopener' }, icon('book', { size: 18 }), h('span', null, t('wikipedia')))
+        wikiUrl
+          // The article shown above (maybe in another language), or the category's own link if none loaded.
+          ? h('a', { class: 'link-button', href: (wiki?.paragraphs?.length && wiki.url) || wikiUrl, target: '_blank', rel: 'noopener' }, icon('book', { size: 18 }), h('span', null, t('wikipedia')))
           : null,
         guideLink(guideForCategory(ctx.app.index, category.id)),
         parent

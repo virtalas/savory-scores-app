@@ -401,7 +401,7 @@ function runSearch({ force = false } = {}) {
   const params = {
     itemType: tab,
     categoryIds: categoryIds || [],
-    query: s.query.trim(),
+    query: s.query.trim().slice(0, S.QUERY_LIMIT),
     sort: s.sort,
     lat: useLocation ? app.location.lat : null,
     lon: useLocation ? app.location.lon : null,
@@ -562,6 +562,7 @@ function buildShell() {
     autocorrect: 'off',
     autocapitalize: 'off',
     spellcheck: false,
+    maxLength: S.QUERY_LIMIT,
     'aria-label': t('search'),
     onInput: (e) => setQuery(e.target.value),
     onKeydown: (e) => {
@@ -927,10 +928,11 @@ function renderDetail({ force = false } = {}) {
       }
       const wikiKey = `${category.id}:${lang()}`;
       let wiki = wikiCache.get(wikiKey);
-      if (!wiki && category.wikipedia_url) {
+      const wikipediaUrl = V.wikipediaUrl(category.wikipedia_url);
+      if (!wiki && wikipediaUrl) {
         wiki = { loading: true };
         wikiCache.set(wikiKey, wiki);
-        loadWikipedia(category.wikipedia_url, lang()).then((result) => {
+        loadWikipedia(wikipediaUrl, lang()).then((result) => {
           wikiCache.set(wikiKey, result);
         }).catch(() => {
           wikiCache.set(wikiKey, { error: true });

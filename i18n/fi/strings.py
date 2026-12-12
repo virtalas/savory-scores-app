@@ -1,13 +1,14 @@
 # Finnish UI text for i18n/build.py. App terms match the iOS app's Localizable.xcstrings.
 
 
-def data_note(n, m, of, stores, k, auth):
+def data_note(n, m, of, stores, k, auth, with_auth=True):
     about = {None: "", "dishes": " japanilaisista ruoista", "products": " japanilaisista tuotteista"}[of]
     where = "kaupassa" if stores else "paikassa"
     note = f"Perustuu {n} arvioon{about} {m} {where} Helsingin seudulla"
     if k:
         note += f"; mukana paikat, joilla on vähintään {k} {'autenttisuusarviota' if auth else 'arviota'}"
-    return (note + ", tilanne lokakuussa 2026. Pisteet ja autenttisuus ovat keskiarvoja kymmenen pisteen asteikolla. "
+    return (note + ", tilanne lokakuussa 2026. " + ("Pisteet ja autenttisuus ovat" if with_auth else "Pisteet ovat")
+            + " keskiarvoja kymmenen pisteen asteikolla. "
             "Useimmilla annoksilla on toistaiseksi vain yksi tai kaksi arviota ja ruokalistat muuttuvat, joten katso "
             "ajantasainen järjestys sovelluksesta. Söitkö paikassa, jonka pitäisi olla tällä listalla? "
             "Arvioi se Savory Scoresissa.")
@@ -70,6 +71,7 @@ STRINGS = {
     "data": {
         "kicker": "Savory Scoresin datasta",
         "Photo": "Kuva",
+        "photo_note": "Kuvat julkaistaan arvioijien luvalla.",
         "#": "#",
         "Dish": "Annos",
         "Restaurant": "Ravintola",

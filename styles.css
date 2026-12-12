@@ -1239,6 +1239,149 @@ article.guide .data-note {
     }
 }
 
+/* Top list of dishes: photo on the left, name, venue, score and a reviewer quote on the right */
+
+article.guide ol.top-list {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+article.guide .top-item {
+    display: grid;
+    grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+    margin: 0;
+    padding: 12px;
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 1px 2px rgba(6, 39, 95, 0.06);
+}
+
+.top-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 12px;
+    background: #e8f0fd;
+}
+
+.top-photo-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+}
+
+.top-info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding-top: 4px;
+}
+
+.top-info > .top-name,
+.top-info > .top-venue {
+    grid-column: 1;
+}
+
+.top-info > .top-quote {
+    grid-column: 1 / -1;
+}
+
+article.guide .top-name {
+    margin: 0;
+    font-size: 1.2rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+article.guide .top-venue {
+    margin: 2px 0 0;
+    font-size: 0.95rem;
+    color: #687385;
+}
+
+.top-venue .city::before {
+    content: " · ";
+}
+
+article.guide .top-rating {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 2px 0 0;
+    white-space: nowrap;
+}
+
+.top-rating .score {
+    display: inline-block;
+    min-width: 2.4em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--yeah);
+    color: white;
+    font-weight: 800;
+    text-align: center;
+}
+
+.top-rating .out-of {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #8a94a6;
+}
+
+article.guide .top-quote {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 8px;
+    margin: 14px 0 0;
+}
+
+.top-quote .quote-mark {
+    width: 19px;
+    height: auto;
+    margin-top: 4px;
+    fill: #9aa3b2;
+}
+
+article.guide .top-quote blockquote {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+article.guide .top-quote blockquote p {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: var(--text-dark);
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+    article.guide .top-item {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .top-info {
+        padding: 0 4px 4px;
+    }
+}
+
 .sr-only {
     position: absolute;
     width: 1px;

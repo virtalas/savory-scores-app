@@ -218,7 +218,7 @@ def footer(lang, slug, S):
 DATA_NOTE = re.compile(
     r"Based on (?P<n>\d+) ratings(?: of Japanese (?P<of>dishes|products))? at (?P<m>\d+) (?P<where>places|stores) "
     r"in the Helsinki area(?:; places with at least (?P<k>\d+)(?P<auth> authenticity)? ratings)?, as of October 2026\. "
-    r"Scores and authenticity are averages out of 10\. .*? Rate it in Savory Scores\.")
+    r"Scores(?P<with_auth> and authenticity)? are averages out of 10\. .*? Rate it in Savory Scores\.")
 THUMB_ALT = re.compile(r'alt="(.+) at ([^"]+?), (Helsinki|Vantaa), photographed by a Savory Scores reviewer"')
 LAST_RATED = re.compile(r"<td>(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})</td>")
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -238,7 +238,9 @@ def translate_data_box(box, heading, S, lang):
     box = re.sub(r"<h2>.*?</h2>", f"<h2>{heading}</h2>", box, count=1)
     box = box.replace('<p class="data-kicker">From the Savory Scores data</p>',
                       f'<p class="data-kicker">{T["kicker"]}</p>')
-    box = box.replace('<span class="sr-only">Photo</span>', f'<span class="sr-only">{T["Photo"]}</span>')
+    box = re.sub(r'<span class="sr-only">([^<]+)</span>', lambda m: f'<span class="sr-only">{T[m.group(1)]}</span>', box)
+    box = box.replace('<p class="data-note photo-note">Photos are used with the reviewers\' permission.</p>',
+                      f'<p class="data-note photo-note">{T["photo_note"]}</p>')
     box = re.sub(r"<th([^>]*)>([^<]+)</th>",
                  lambda m: f"<th{m.group(1)}>{T.get(m.group(2), m.group(2))}</th>", box)
     box = THUMB_ALT.sub(lambda m: f'alt="{T["alt"](m.group(1), m.group(2), S["cities"][m.group(3)])}"', box)
@@ -248,7 +250,8 @@ def translate_data_box(box, heading, S, lang):
 
     def note(m):
         return T["note"](n=int(m["n"]), m=int(m["m"]), of=m["of"], stores=m["where"] == "stores",
-                         k=int(m["k"]) if m["k"] else None, auth=bool(m["auth"]))
+                         k=int(m["k"]) if m["k"] else None, auth=bool(m["auth"]),
+                         with_auth=bool(m["with_auth"]))
     box, count = DATA_NOTE.subn(note, box)
     if count != 1:
         raise SystemExit(f"Unrecognised data note in box '{heading}'")

@@ -1,13 +1,13 @@
 # Japanese UI text for i18n/build.py. App terms match the iOS app's Localizable.xcstrings.
 
 
-def data_note(n, m, of, stores, k, auth):
+def data_note(n, m, of, stores, k, auth, with_auth=True):
     about = {None: "", "dishes": "日本食の", "products": "日本の食品の"}[of]
     where = "店舗" if stores else "か所"
     note = f"2026年10月時点、ヘルシンキ周辺の{m}{where}における{about}評価{n}件に基づいています"
     if k:
         note += f"（{'本格的さの' if auth else ''}評価が{k}件以上のお店のみ）"
-    return (note + "。スコアと本格的さは10点満点の平均値です。ほとんどの料理はまだ評価が1〜2件で、メニューも変わるため、"
+    return (note + "。" + ("スコアと本格的さ" if with_auth else "スコア") + "は10点満点の平均値です。ほとんどの料理はまだ評価が1〜2件で、メニューも変わるため、"
             "最新のランキングはアプリで確認してください。このリストに載るべきお店で食べましたか？"
             "Savory Scoresで評価しましょう。")
 
@@ -66,6 +66,7 @@ STRINGS = {
     "data": {
         "kicker": "Savory Scoresのデータより",
         "Photo": "写真",
+        "photo_note": "写真は投稿者の許可を得て掲載しています。",
         "#": "順位",
         "Dish": "料理",
         "Restaurant": "お店",

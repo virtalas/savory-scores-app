@@ -534,6 +534,8 @@ html.detail-open body { overflow: hidden; }
 /* Same 4:3 shape as the result-row photo. The item photo fills the column; review photos stay small. */
 .item-photo, .review-photo { width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; }
 .item-photo { margin-bottom: 16px; }
+.photo-note { margin: -10px 0 16px; font-size: 12px; color: var(--text-secondary); }
+.reviews-view .photo-note { margin: 16px 0 0; }
 .review-photo { max-width: 320px; }
 
 .title { margin: 0 0 8px; font-size: 28px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }

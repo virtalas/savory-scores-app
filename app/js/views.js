@@ -217,6 +217,7 @@ export function itemView(ctx, item) {
   return h('article', { class: 'detail item-view' },
     h('div', { class: 'detail-body' },
       item.photo ? photoBox(item.photo, { className: 'item-photo', alt: item.name, full: true, eager: true }) : null,
+      item.photo ? h('p', { class: 'photo-note' }, t('photoPermission')) : null,
       h('h1', { class: 'title' }, item.name),
       item.type === 'retail'
         ? linkButton(t('checkStoreInfo'), { href: ctx.hrefFor(availEntry), onClick: () => ctx.act.openDetail(availEntry), trailingArrow: true, className: 'place-link' })
@@ -280,7 +281,8 @@ export function reviewsView(ctx, item, data) {
       h('h1', { class: 'title' }, t('allReviews')),
       h('p', { class: 'subtitle' }, item.name),
       averages.length ? h('div', { class: 'averages' }, h('h2', { class: 'headline' }, t('averageScores')), h('div', { class: 'rating-rows' }, averages)) : null,
-      cards.length ? h('div', { class: 'review-cards' }, cards) : (averages.length ? null : h('p', { class: 'empty-note' }, t('noReviews')))));
+      cards.length ? h('div', { class: 'review-cards' }, cards) : (averages.length ? null : h('p', { class: 'empty-note' }, t('noReviews'))),
+      reviews.some((r) => r.photos?.length) ? h('p', { class: 'photo-note' }, t('photoPermission')) : null));
 }
 
 // ---------------------------------------------------------------- Venue

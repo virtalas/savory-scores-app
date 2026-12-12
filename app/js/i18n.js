@@ -27,6 +27,7 @@ const STRINGS = {
   averageAuthenticity: ['Average authenticity', 'Keskiarvoautenttisuus', '平均本格的スコア'],
   averageScore: ['Average score', 'Keskiarvopisteet', '平均スコア'],
   averageScores: ['Average scores', 'Keskiarvopisteet', '平均スコア'],
+  photoPermission: ["Photos are used with the reviewers' permission.", 'Kuvat julkaistaan arvioijien luvalla.', '写真は投稿者の許可を得て掲載しています。'],
   showAllReviews: ['Show all scores & reviews', 'Näytä kaikki pisteet ja arvostelut', '全てのスコアと評価を見る'],
   allReviews: ['All reviews', 'Kaikki arvostelut', '全ての評価'],
   noReviews: ['No reviews', 'Ei arvosteluja', '評価がありません'],

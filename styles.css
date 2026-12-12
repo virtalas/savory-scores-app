@@ -334,7 +334,7 @@ main {
     width: auto;
 }
 
-/* Phone frame around the raw app screenshots (1290x2796) ------------- */
+/* Phone frame around the raw app screenshots (1206x2622, iOS 27 simulator) ------------- */
 
 .shot {
     position: relative;
@@ -363,7 +363,7 @@ main {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 1290 / 2796;
+    aspect-ratio: 1206 / 2622;
     border-radius: clamp(28px, 9vw, 39px);
     background: #f2f2f7;
 }

@@ -67,20 +67,18 @@ function writeCache(key, data) {
 function cachedReference(path, lang, onData) {
   const key = `ss.cache.${path}.${lang}`;
   const cached = readCache(key);
-  const refresh = request(path, { lang }).then((data) => {
+  const refresh = () => request(path, { lang }).then((data) => {
     writeCache(key, data);
     return data;
   });
   if (cached) {
     if (Date.now() - cached.at > CACHE_MAX_AGE_MS) {
-      refresh.then((data) => onData(data, true)).catch(() => {});
-    } else {
-      refresh.catch(() => {});
+      refresh().then((data) => onData(data, true)).catch(() => {});
     }
     onData(cached.data, false);
     return Promise.resolve(cached.data);
   }
-  return refresh.then((data) => {
+  return refresh().then((data) => {
     onData(data, false);
     return data;
   });
